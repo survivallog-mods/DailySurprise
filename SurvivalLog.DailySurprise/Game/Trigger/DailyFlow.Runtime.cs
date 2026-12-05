@@ -77,7 +77,8 @@ internal static partial class DailyFlow
                 id => EligibilityChecker.IsEligible(EligibilityOf(id)),
                 IsPermNegative,
                 SubstituteOf,
-                rand);
+                rand,
+                day);
 
             // —— 记账（先于展示：Save 原子写是 mod 自身一致性；展示失败=当天视为落空，trace 可见不丢账）——
             var permGranted = !outcome.Substituted && IsPermNegative(outcome.EventId);

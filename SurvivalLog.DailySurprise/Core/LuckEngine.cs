@@ -44,11 +44,13 @@ public static class LuckEngine
 
     /// <summary>每日一掷（spec §5.1 主流程，逐条）：
     /// 1 保底（BadStreak≥PityDays 且 PityDays&gt;0 → 强制好运，跳过运势掷骰）；
-    /// 2 按 Good/Plain/Bad 比例掷运势档；3 档内按 Rarity 权重掷稀有度层；
+    /// 2 按 Good/Plain/Bad 比例掷运势档；3 档内按 Rarity 权重掷稀有度层（未解锁等级权重先清零，
+    /// 见 DayGate——概率分摊到已解锁层）；
     /// 4/6 资格过滤后层内按 Weight 加权选；5 选中昨日事件 → 同候选集重掷一次（仍中则接受）；
     /// 6 后半 霉运整层无资格 → 逐层下调（灾厄→重→中→轻，轻度层调用方保证恒有资格）；
     /// 好运/平淡层空 → 落空标记（EventId=0）；
-    /// 7 永久负面达上限（isPermNegative 且 PermNegativeUsed≥PermNegativeCap）→ substitute 替补（替补不再过检查）。</summary>
+    /// 7 永久负面达上限（isPermNegative 且 PermNegativeUsed≥PermNegativeCap）→ substitute 替补（替补不再过检查）。
+    /// day=存档当前天数（默认 int.MaxValue=全部解锁，旧调用方行为不变）。</summary>
     public static RollOutcome Roll(
         DifficultyParams p,
         RollState s,
@@ -56,14 +58,15 @@ public static class LuckEngine
         Func<int, bool> eligible,
         Func<int, bool> isPermNegative,
         Func<int, int> substitute,
-        Random rand)
+        Random rand,
+        int day = int.MaxValue)
     {
         // 1. 保底
         var pity = p.PityDays > 0 && s.BadStreak >= p.PityDays;
         var kind = pity ? LuckKind.Good : RollKind(p, rand);   // 2. 运势档掷骰
 
-        // 3. 档内稀有度层掷骰（数组=权重，和不必为 1）
-        var rarity = PickWeighted(LayerWeights(p, kind), rand);
+        // 3. 档内稀有度层掷骰（数组=权重，和不必为 1；未解锁等级权重清零后剩余层自然重归一化）
+        var rarity = PickWeighted(LayerWeights(p, kind, day), rand);
 
         // 4/5/6. 资格过滤 → 层内加权选 → 防连抽重掷一次；霉运整层空逐层下调
         var chosen = PickEvent(kind, rarity, candidates, eligible, s, rand);
@@ -98,8 +101,21 @@ public static class LuckEngine
         };
     }
 
-    private static double[] LayerWeights(DifficultyParams p, LuckKind kind) =>
-        kind == LuckKind.Good ? p.GoodRarity : kind == LuckKind.Bad ? p.BadRarity : s_plainLayerWeights;
+    /// <summary>稀有度层权重：平淡=N 层常量（不受天数门槛约束）；好运/霉运=难度表数组副本，
+    /// 未解锁等级置 0（DayGate）后返回——不改写 DifficultyParams 原数组。</summary>
+    private static double[] LayerWeights(DifficultyParams p, LuckKind kind, int day)
+    {
+        if (kind == LuckKind.Plain) return s_plainLayerWeights;
+
+        var src = kind == LuckKind.Good ? p.GoodRarity : p.BadRarity;
+        if (src == null) return src;
+
+        var weights = (double[])src.Clone();
+        for (var i = 0; i < weights.Length; i++)
+            if (!DayGate.IsUnlocked(kind, i, day))
+                weights[i] = 0;
+        return weights;
+    }
 
     /// <summary>运势档掷骰：Good→Plain→Bad 累计段（权重 0 的轴永不被掷中）。</summary>
     private static LuckKind RollKind(DifficultyParams p, Random rand)
