@@ -142,7 +142,7 @@ public static class EventCatalog
             Ev(Ids.G4, LuckKind.Good, 0, "咖啡的香气", "你在废墟里闻到了咖啡味。豆子是好的，运气也是。",
                 Rs(items: Items((7, 4)), buffs: Buffs(11004))),             // 咖啡×4 + 精神振奋
             Ev(Ids.G5, LuckKind.Good, 0, "罐头雨", "杂货店的货架整排倒向了你这一边。",
-                Rs(items: Items((11003, 1)))),                              // 食品大包裹×1
+                Rs(items: Items((2115, 2), (2123, 2)))),                    // 午餐肉罐头×2、黄桃罐头×2（原食品大包裹11003官方无获取途径，2026-12-12 替换）
             Ev(Ids.G6, LuckKind.Good, 0, "路过的好人", "一个独行者留下了半袋零件：\"我用不上了。\"",
                 Rs(items: Items((13001, 2)))),                              // 随机材料包X8×2
             Ev(Ids.G7, LuckKind.Good, 0, "能量饮料墙", "自动售货机被撬开了，笑的人是你。",
@@ -184,11 +184,12 @@ public static class EventCatalog
 
             // ———— §8.5 好运·传说 L1~L3 等权 ————
             // L1 【选项】神秘补给箱：三选一（原生选项 UI）。顶层不发奖励，各选项自带 Items。
-            // 压缩饼干=2101「90压缩饼干」（spec §5.2 体感表对 G1 同称"压缩饼干"；食品大包裹=11003）
+            // 压缩饼干=2101「90压缩饼干」（spec §5.2 体感表对 G1 同称"压缩饼干"）；
+            // 食品大包裹(11003)官方无任何获取途径，2026-12-12 换零食大礼包(12001)×1
             Ev(Ids.L1, LuckKind.Good, 3, "神秘补给箱", "军绿色箱子，封条完好。上面写着你只能带走一层。",
                 Rs(choices: new List<Choice>
                 {
-                    new() { Label = "食物层", Reward = Rs(items: Items((2101, 8), (11003, 2))) },
+                    new() { Label = "食物层", Reward = Rs(items: Items((2101, 8), (12001, 1))) },
                     new() { Label = "药品层", Reward = Rs(items: Items((2401, 3), (2405, 3), (2916, 2))) },
                     new() { Label = "材料层", Reward = Rs(items: Items((20362, 30), (20373, 15))) },
                 })),

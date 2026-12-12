@@ -343,8 +343,8 @@ public sealed class InjectorMappingTests
     public void RewardSetsOf_L1OptionRows_BakeRewardMultiplier()
     {
         var rows = InjectorMapping.RewardSetsOf(ById(EventCatalog.Ids.L1), rewardMult: 2.0).ToList();
-        // 食物层 99295：饼干×8→16、食品大包裹×2→4
-        Assert.Equal(new List<int> { 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 11003, 11003, 11003, 11003 },
+        // 食物层 99295：饼干×8→16、零食大礼包×1→2
+        Assert.Equal(new List<int> { 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 12001, 12001 },
             Assert.IsType<List<int>>(rows[1].Row["ItemChange"]));
     }
 
@@ -502,8 +502,8 @@ public sealed class InjectorMappingTests
         Assert.Equal(99296, rows[2].Id);
         Assert.Equal(99297, rows[3].Id);
 
-        // 食物层=90压缩饼干×8+食品大包裹×2；药品层=医疗包×3+抗生素×3+吗啡×2；材料层=铁制零件×30+不锈钢板×15
-        Assert.Equal(new List<int> { 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 11003, 11003 },
+        // 食物层=90压缩饼干×8+零食大礼包×1；药品层=医疗包×3+抗生素×3+吗啡×2；材料层=铁制零件×30+不锈钢板×15
+        Assert.Equal(new List<int> { 2101, 2101, 2101, 2101, 2101, 2101, 2101, 2101, 12001 },
             Assert.IsType<List<int>>(rows[1].Row["ItemChange"]));
         Assert.Equal(new List<int>
         {

@@ -27,6 +27,8 @@ public sealed class EventCatalogTests
         1,     // 饼干
         7,     // 咖啡
         2101,  // 90压缩饼干
+        2115,  // 午餐肉罐头
+        2123,  // 黄桃罐头
         2130,  // 可乐（2026-11-22 换入；糖 3=官方占位物品移除）
         2131,  // 能量饮料
         2319,  // 半扇猪肋排
@@ -39,11 +41,11 @@ public sealed class EventCatalogTests
         2539,  // 西瓜
         2916,  // 吗啡注射液
         8001,  // 卡式气瓶
-        11003, // 食品大包裹
         11032, // 军用指北针
         11033, // 古代银币
         11035, // AR眼镜
         11038, // 相机
+        12001, // 零食大礼包（2026-12-12 替换官方无获取途径的食品大包裹 11003）
         13001, // 随机材料包X8
         14034, // 双门冰箱包裹
         14056, // 冰柜包裹
@@ -267,7 +269,7 @@ public sealed class EventCatalogTests
         Expect.Items(RewardOf(99206), (2400, 2), (2406, 2));           // G2 急救绷带×2、退烧药×2
         Expect.Items(RewardOf(99207), (2539, 3), (2130, 5));              // G3 西瓜×3、糖×5
         Expect.Items(RewardOf(99208), (7, 4));                         // G4 咖啡×4
-        Expect.Items(RewardOf(99209), (11003, 1));                     // G5 食品大包裹×1
+        Expect.Items(RewardOf(99209), (2115, 2), (2123, 2));           // G5 午餐肉罐头×2、黄桃罐头×2
         Expect.Items(RewardOf(99210), (13001, 2));                     // G6 随机材料包X8×2
         Expect.Items(RewardOf(99211), (2131, 6));                      // G7 能量饮料×6
         Expect.Items(RewardOf(99212), (2130, 2));                        // G8 糖×10
@@ -405,7 +407,7 @@ public sealed class EventCatalogTests
         var choices = l1.Reward.Choices;
         Assert.Equal(3, choices.Count);
         Assert.Equal("食物层", choices[0].Label);
-        Expect.Items(choices[0].Reward, (2101, 8), (11003, 2));          // 压缩饼干×8+食品大包裹×2
+        Expect.Items(choices[0].Reward, (2101, 8), (12001, 1));          // 压缩饼干×8+零食大礼包×1
         Assert.Equal("药品层", choices[1].Label);
         Expect.Items(choices[1].Reward, (2401, 3), (2405, 3), (2916, 2));// 医疗包×3+抗生素×3+吗啡×2
         Assert.Equal("材料层", choices[2].Label);
